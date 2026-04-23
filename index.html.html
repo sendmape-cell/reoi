@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вкусная Точка — Доставка шашлыка</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 0; background: #f4f4f4; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 20px; }
+        header { background: #1a1a1a; color: #fff; padding: 15px 0; position: sticky; top: 0; z-index: 100; }
+        .flex { display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 22px; font-weight: bold; color: #ffcc00; }
+        .cart-icon { background: #ffcc00; color: #000; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .call-btn { background: #27ae60; color: #fff; padding: 8px 15px; border-radius: 20px; text-decoration: none; font-weight: bold; margin-left: 10px; }
+        .hero { height: 250px; display: flex; align-items: center; justify-content: center; text-align: center; color: white; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://unsplash.com') center/cover; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin: 40px 0; }
+        .card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.1); text-align: center; padding-bottom: 15px; }
+        .card img { width: 100%; height: 180px; object-fit: cover; }
+        .price { font-size: 20px; font-weight: bold; color: #e67e22; margin: 10px 0; }
+        .add-to-cart { background: #27ae60; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold; width: 90%; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); }
+        .modal-content { background: white; margin: 5% auto; padding: 25px; width: 90%; max-width: 400px; border-radius: 15px; text-align: center; position: relative; }
+        input { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .order-btn { width: 100%; background: #2980b9; color: white; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        #cart-list { max-height: 200px; overflow-y: auto; margin-bottom: 15px; text-align: left; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="container flex">
+        <div class="logo">🔥 ВКУСНАЯ ТОЧКА</div>
+        <div class="flex">
+            <div class="cart-icon" onclick="openCart()">🛒 КОРЗИНА: <span id="cart-count">0</span></div>
+            <a href="tel:+79604580037" class="call-btn">📞 ПОЗВОНИТЬ</a>
+        </div>
+    </div>
+</header>
+
+<div class="hero">
+    <h1>ВКУСНАЯ ТОЧКА<br><small style="font-size: 18px;">Настоящий шашлык на углях</small></h1>
+</div>
+
+<div class="container">
+    <div class="grid">
+        <div class="card"><img src="https://unsplash.com"><h3>Комбо большое</h3><p class="price">2950 ₽</p><button class="add-to-cart" onclick="addToCart('Комбо большое', 2950)">В корзину</button></div>
+        <div class="card"><img src="https://unsplash.com"><h3>Комбо мини</h3><p class="price">2300 ₽</p><button class="add-to-cart" onclick="addToCart('Комбо мини', 2300)">В корзину</button></div>
+        <div class="card"><img src="https://unsplash.com"><h3>Картошка фри</h3><p class="price">180 ₽</p><button class="add-to-cart" onclick="addToCart('Картошка фри', 180)">В корзину</button></div>
+        <div class="card"><img src="https://unsplash.com"><h3>Грибы на костре</h3><p class="price">590 ₽</p><button class="add-to-cart" onclick="addToCart('Грибы на костре', 590)">В корзину</button></div>
+    </div>
+</div>
+
+<div id="modal" class="modal">
+    <div class="modal-content">
+        <span onclick="closeCart()" style="position:absolute; right:15px; top:10px; cursor:pointer; font-size:24px;">&times;</span>
+        <h2>Ваш заказ</h2>
+        <div id="cart-list"></div>
+        <input type="text" id="custName" placeholder="Ваше имя">
+        <input type="tel" id="custPhone" placeholder="Ваш телефон">
+        <input type="text" id="custAddr" placeholder="Адрес доставки">
+        <button class="order-btn" id="sendBtn" onclick="sendToTelegram()">ОТПРАВИТЬ ЗАКАЗ</button>
+    </div>
+</div>
+
+<script>
+    let cart = [];
+    
+    function addToCart(name, price) {
+        cart.push({name, price});
+        document.getElementById('cart-count').innerText = cart.length;
+        alert('Добавлено в корзину!');
+    }
+
+    function openCart() {
+        if (cart.length === 0) return alert('Ваша корзина пуста');
+        let list = document.getElementById('cart-list');
+        let total = 0;
+        list.innerHTML = '';
+        cart.forEach((item, index) => {
+            total += item.price;
+            list.innerHTML += `<div style="margin-bottom:5px;">${index+1}. ${item.name} — ${item.price}₽</div>`;
+        });
+        list.innerHTML += `<hr><b>ИТОГО К ОПЛАТЕ: ${total}₽</b>`;
+        document.getElementById('modal').style.display = 'block';
+    }
+
+    function closeCart() { document.getElementById('modal').style.display = 'none'; }
+
+    async function sendToTelegram() {
+        // ДАННЫЕ ВАШЕГО БОТА
+        const token = "8645858215:AAEzglznxcyKq2JT6wG8ClQmkinNvybTIo8";
+        const chatId = "1007996288"; 
+
+        const name = document.getElementById('custName').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        const addr = document.getElementById('custAddr').value.trim();
+
+        if (!name || !phone || !addr) return alert('Пожалуйста, заполните все поля!');
+
+        const btn = document.getElementById('sendBtn');
+        btn.disabled = true;
+        btn.innerText = "ОТПРАВЛЯЕМ...";
+
+        let message = `🔥 *НОВЫЙ ЗАКАЗ!*\n\n`;
+        message += `👤 *Имя:* ${name}\n`;
+        message += `📞 *Тел:* ${phone}\n`;
+        message += `🏠 *Адрес:* ${addr}\n\n`;
+        message += `🛒 *ТОВАРЫ:* \n`;
+        
+        let total = 0;
+        cart.forEach((item, index) => {
+            message += `${index + 1}. ${item.name} (${item.price}₽)\n`;
+            total += item.price;
+        });
+        message += `\n💰 *ИТОГО:* ${total}₽`;
+
+        const url = `https://telegram.org{token}/sendMessage`;
+
+        try {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: message,
+                    parse_mode: 'Markdown'
+                })
+            });
+
+            if (response.ok) {
+                alert('✅ Спасибо! Заказ принят, мы скоро вам позвоним.');
+                cart = [];
+                document.getElementById('cart-count').innerText = '0';
+                closeCart();
+            } else {
+                alert('❌ Ошибка API Telegram. Проверьте Token и Chat ID.');
+            }
+        } catch (error) {
+            alert('❌ Ошибка сети. Попробуйте еще раз.');
+        } finally {
+            btn.disabled = false;
+            btn.innerText = "ОТПРАВИТЬ ЗАКАЗ";
+        }
+    }
+</script>
+</body>
+</html>
